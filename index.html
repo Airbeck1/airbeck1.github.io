@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tradingjournal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f7;--surf:#fff;--ink:#16202b;--mut:#6a7886;--line:#dde3e9;--win:#0f9d7a;--loss:#d9475c;--acc:#24456e;--accfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--surf:#18212b;--ink:#e8edf2;--mut:#8b99a8;--line:#2a3643;--win:#2fc79f;--loss:#ee6a7e;--acc:#7fa6d8;--accfg:#10161d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--surf:#18212b;--ink:#e8edf2;--mut:#8b99a8;--line:#2a3643;--win:#2fc79f;--loss:#ee6a7e;--acc:#7fa6d8;--accfg:#10161d;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter Tight",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Inter Tight",sans-serif;margin:0;font-weight:700}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+header h1{font-size:26px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surf);padding:8px 14px;border-radius:8px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+button.del{color:var(--loss)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.st{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.st small{color:var(--mut);display:block}
+.st b{font:700 22px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.win{color:var(--win)}.loss{color:var(--loss)}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nav h2{font-size:20px;min-width:150px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr) 1.1fr;gap:4px}
+.dh{color:var(--mut);font-size:13px;text-align:center;padding:4px 0}
+.c{min-height:78px;border-radius:8px;background:var(--surf);border:1px solid var(--line);padding:6px 7px;display:flex;flex-direction:column;justify-content:space-between;font-variant-numeric:tabular-nums;text-align:left;width:100%}
+.c.e{background:transparent;border-color:transparent}
+.c .n{font-size:12px;color:var(--mut)}
+.c .p{font-weight:600;font-size:14px}
+.c .k{font-size:11px;color:var(--mut)}
+.c.win,.c.loss{color:var(--ink)}
+.c.win{background:color-mix(in srgb,var(--win) calc(var(--a)*100%),var(--surf))}
+.c.loss{background:color-mix(in srgb,var(--loss) calc(var(--a)*100%),var(--surf))}
+.c.today{outline:2px solid var(--acc);outline-offset:-2px}
+.c.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.c.wk{background:transparent;border-style:dashed}
+.day{margin-top:22px}
+.day-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.tr{display:grid;grid-template-columns:4px 1fr auto;gap:14px;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;align-items:center}
+.tr .bar{align-self:stretch;border-radius:2px;background:var(--win)}
+.tr.l .bar{background:var(--loss)}
+.tr .m{color:var(--mut);font-size:13px}
+.tr .r{text-align:right;font-variant-numeric:tabular-nums}
+.tr .r b{font:700 18px "Bricolage Grotesque",sans-serif}
+.thumbs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.thumbs img{height:44px;border-radius:4px;border:1px solid var(--line)}
+.empty{color:var(--mut);padding:22px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink);width:min(640px,94vw);max-height:92vh;padding:0}
+dialog::backdrop{background:rgba(10,16,24,.55)}
+.dl{padding:18px;overflow:auto;max-height:90vh}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:var(--mut)}
+label>input,label>select,label>textarea{display:block;width:100%;margin-top:3px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px;color:var(--ink)}
+.full{grid-column:1/-1}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;padding:3px 0}
+.chk input{width:18px;height:18px;margin:0}
+.live{font-size:13px;color:var(--mut)}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.imgs div{position:relative}
+.imgs img{height:90px;border-radius:6px;border:1px solid var(--line);display:block;cursor:zoom-in}
+.imgs button{position:absolute;top:3px;right:3px;padding:0 6px;line-height:20px;font-size:13px}
+.drop{border:1px dashed var(--line);border-radius:8px;padding:10px;text-align:center;color:var(--mut);margin-top:4px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.acts .sp{margin-right:auto}
+.big img{max-width:100%;border-radius:8px;margin:8px 0;border:1px solid var(--line)}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.c{min-height:58px;padding:4px}.c .k{display:none}.c .p{font-size:11px}.g{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Tradingjournal</h1>
+  <div><button id="bSet">Einstellungen</button> <button class="pri" id="bNew">Neuer Trade</button></div>
+</header>
+<div class="stats" id="stats"></div>
+<div class="nav"><button id="pv" aria-label="Voriger Monat">‹</button><h2 id="mt"></h2><button id="nx" aria-label="Nächster Monat">›</button><button id="td">Heute</button></div>
+<div class="cal" id="cal"></div>
+<section class="day" id="day"></section>
+</div>
+
+<dialog id="ed"><div class="dl" id="edb"></div></dialog>
+<dialog id="vw"><div class="dl big" id="vwb"></div></dialog>
+<dialog id="se"><div class="dl">
+  <h3>Einstellungen</h3>
+  <label style="margin-top:12px">Checkliste (eine Zeile pro Punkt)<textarea id="cl" rows="7"></textarea></label>
+  <p class="live">Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig per Export.</p>
+  <div class="acts"><button id="ex">Export (JSON)</button><label style="display:inline"><input type="file" id="im" accept=".json" hidden><span class="btn" style="border:1px solid var(--line);padding:8px 14px;border-radius:8px;cursor:pointer;color:var(--ink);display:inline-block">Import</span></label><button class="pri" id="sv">Speichern</button></div>
+</div></dialog>
+
+<script>
+const DEF=["Trend im höheren Zeitrahmen geprüft","Setup entspricht meinem Plan","Einstieg an Schlüsselzone","Stop-Loss vor Einstieg gesetzt","CRV mindestens 2","Kein News-Termin in Kürze","Emotional neutral"];
+const KEY="tj-v1";
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+S=S||{trades:[],checklist:DEF};
+const now=new Date();
+let cur={y:now.getFullYear(),m:now.getMonth()},sel=iso(now.getFullYear(),now.getMonth(),now.getDate());
+const $=id=>document.getElementById(id);
+const eur=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+const num=n=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:2}).format(n);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function iso(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+const idb=new Promise((ok,no)=>{const q=indexedDB.open("tj",1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+function save(){idb.then(db=>{const tx=db.transaction("s","readwrite");tx.objectStore("s").put(S,"main");tx.oncomplete=()=>{try{localStorage.removeItem(KEY)}catch(e){}};tx.onerror=()=>alert("Speichern fehlgeschlagen. Bitte exportiere deine Daten.")}).catch(()=>alert("Speichern nicht möglich. Bitte exportiere deine Daten."))}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const byDay=d=>S.trades.filter(t=>t.date===d);
+const sum=a=>a.reduce((s,t)=>s+(+t.pnl||0),0);
+const rOf=t=>+t.risk>0?t.pnl/t.risk:null;
+const cls=n=>n>0?"win":n<0?"loss":"";
+
+function render(){
+  const mn=new Date(cur.y,cur.m,1).toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+  $("mt").textContent=mn;
+  const pre=cur.y+"-"+String(cur.m+1).padStart(2,"0");
+  const mt=S.trades.filter(t=>t.date.startsWith(pre));
+  const w=mt.filter(t=>t.pnl>0).length,rs=mt.map(rOf).filter(x=>x!==null);
+  const p=sum(mt);
+  $("stats").innerHTML=`<div class="st"><small>Ergebnis im Monat</small><b class="${cls(p)}">${eur(p)}</b></div>
+  <div class="st"><small>Trades</small><b>${mt.length}</b></div>
+  <div class="st"><small>Trefferquote</small><b>${mt.length?Math.round(w/mt.length*100)+" %":"–"}</b></div>
+  <div class="st"><small>Ø realisiertes CRV</small><b>${rs.length?num(rs.reduce((a,b)=>a+b,0)/rs.length)+" R":"–"}</b></div>`;
+  const off=(new Date(cur.y,cur.m,1).getDay()+6)%7,dim=new Date(cur.y,cur.m+1,0).getDate();
+  const days=[];for(let n=1;n<=dim;n++)days.push(Math.abs(sum(byDay(iso(cur.y,cur.m,n)))));
+  const mx=Math.max(1,...days),today=iso(now.getFullYear(),now.getMonth(),now.getDate());
+  let h=["Mo","Di","Mi","Do","Fr","Sa","So","Woche"].map(d=>`<div class="dh">${d}</div>`).join("");
+  for(let wk=0;wk<Math.ceil((off+dim)/7);wk++){
+    let wp=0,wn=0;
+    for(let d=0;d<7;d++){
+      const n=wk*7+d-off+1;
+      if(n<1||n>dim){h+='<div class="c e"></div>';continue}
+      const ds=iso(cur.y,cur.m,n),ts=byDay(ds),pp=sum(ts);wp+=pp;wn+=ts.length;
+      const a=ts.length&&pp!==0?(.18+.5*Math.abs(pp)/mx).toFixed(2):0;
+      h+=`<button class="c ${ts.length?cls(pp):""} ${ds===today?"today":""} ${ds===sel?"sel":""}" style="--a:${a}" data-d="${ds}"><span class="n">${n}</span>${ts.length?`<span><span class="p">${eur(pp)}</span><br><span class="k">${ts.length} Trade${ts.length>1?"s":""}</span></span>`:"<span></span>"}</button>`;
+    }
+    h+=`<div class="c wk"><span class="n">KW</span>${wn?`<span><span class="p ${cls(wp)}">${eur(wp)}</span><br><span class="k">${wn} Trades</span></span>`:"<span></span>"}</div>`;
+  }
+  $("cal").innerHTML=h;
+  $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{sel=b.dataset.d;render()});
+  const ts=byDay(sel),dt=new Date(sel+"T12:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  $("day").innerHTML=`<div class="day-h"><h3>${dt}${ts.length?` <span class="${cls(sum(ts))}">${eur(sum(ts))}</span>`:""}</h3><button data-new>Trade für diesen Tag</button></div>`+
+  (ts.length?ts.map(t=>{const r=rOf(t);return `<div class="tr ${t.pnl<0?"l":""}" data-id="${t.id}"><div class="bar"></div><div><b>${esc(t.symbol)||"Trade"}</b> · ${t.dir==="short"?"Short":"Long"}${t.setup?" · "+esc(t.setup):""}
+  <div class="m">Risiko ${eur(t.risk||0)}${t.crvPlan?" · Plan-CRV "+num(t.crvPlan):""} · Checkliste ${(t.checks||[]).filter(Boolean).length}/${S.checklist.length}</div>
+  ${t.imgs?.length?`<div class="thumbs">${t.imgs.map(i=>`<img src="${i}" alt="Screenshot">`).join("")}</div>`:""}</div>
+  <div class="r"><b class="${cls(t.pnl)}">${eur(t.pnl)}</b><div class="m">${r!==null?num(r)+" R":""}</div></div></div>`}).join(""):'<div class="empty">Noch kein Trade an diesem Tag.</div>');
+  $("day").querySelector("[data-new]").onclick=()=>edit();
+  $("day").querySelectorAll(".tr").forEach(e=>e.onclick=()=>edit(e.dataset.id));
+}
+
+let draft;
+function edit(id){
+  const old=S.trades.find(t=>t.id===id);
+  draft=old?JSON.parse(JSON.stringify(old)):{id:"t"+Date.now(),date:sel,symbol:"",dir:"long",setup:"",pnl:"",risk:"",crvPlan:"",checks:[],notes:"",imgs:[]};
+  const setups=[...new Set(S.trades.map(t=>t.setup).filter(Boolean))];
+  $("edb").innerHTML=`<h3>${old?"Trade bearbeiten":"Neuer Trade"}</h3><div class="g" style="margin-top:12px">
+  <label>Datum<input type="date" id="f_date" value="${draft.date}"></label>
+  <label>Instrument<input id="f_symbol" value="${esc(draft.symbol)}" placeholder="z. B. DAX, EURUSD"></label>
+  <label>Richtung<select id="f_dir"><option value="long" ${draft.dir==="long"?"selected":""}>Long</option><option value="short" ${draft.dir==="short"?"selected":""}>Short</option></select></label>
+  <label>Setup<input id="f_setup" list="sl" value="${esc(draft.setup)}" placeholder="z. B. Breakout, Pullback"><datalist id="sl">${setups.map(s=>`<option value="${esc(s)}">`).join("")}</datalist></label>
+  <label>Gewinn / Verlust (€, Verlust mit Minus)<input type="number" step="any" id="f_pnl" value="${draft.pnl}"></label>
+  <label>Risiko (€)<input type="number" step="any" id="f_risk" value="${draft.risk}"></label>
+  <label>Geplantes CRV<input type="number" step="any" id="f_crv" value="${draft.crvPlan}" placeholder="z. B. 2,5"></label>
+  <div class="live" id="live" style="align-self:end;padding-bottom:10px"></div>
+  <div class="full"><label>Checkliste</label>${S.checklist.map((c,i)=>`<label class="chk"><input type="checkbox" data-c="${i}" ${draft.checks[i]?"checked":""}>${esc(c)}</label>`).join("")}</div>
+  <label class="full">Notizen<textarea id="f_notes" rows="3" placeholder="Was lief gut, was nicht?">${esc(draft.notes)}</textarea></label>
+  <div class="full"><label>Screenshots</label><div class="drop">Bild einfügen mit Strg+V oder <input type="file" id="f_img" accept="image/*" multiple></div><div class="imgs" id="imgs"></div></div></div>
+  <div class="acts">${old?'<button class="del sp" id="bd">Löschen</button>':""}<button id="bc">Abbrechen</button><button class="pri" id="bs">Speichern</button></div>`;
+  const live=()=>{const p=+$("f_pnl").value,r=+$("f_risk").value;$("live").textContent=r>0&&$("f_pnl").value!==""?"Realisiert: "+num(p/r)+" R":""};
+  ["f_pnl","f_risk"].forEach(i=>$(i).oninput=live);live();
+  drawImgs();
+  $("f_img").onchange=async e=>{for(const f of e.target.files)draft.imgs.push(await shrink(f));drawImgs()};
+  $("bc").onclick=()=>$("ed").close();
+  if(old)$("bd").onclick=()=>{if(confirm("Diesen Trade löschen?")){S.trades=S.trades.filter(t=>t.id!==id);save();$("ed").close();render()}};
+  $("bs").onclick=()=>{
+    const t=draft;t.date=$("f_date").value||sel;t.symbol=$("f_symbol").value.trim();t.dir=$("f_dir").value;t.setup=$("f_setup").value.trim();
+    t.pnl=+$("f_pnl").value||0;t.risk=+$("f_risk").value||0;t.crvPlan=+$("f_crv").value||"";t.notes=$("f_notes").value;
+    t.checks=S.checklist.map((_,i)=>document.querySelector(`[data-c="${i}"]`).checked);
+    S.trades=S.trades.filter(x=>x.id!==t.id).concat(t);sel=t.date;
+    const d=new Date(t.date+"T12:00");cur={y:d.getFullYear(),m:d.getMonth()};
+    save();$("ed").close();render();
+  };
+  $("ed").showModal();
+}
+function drawImgs(){
+  $("imgs").innerHTML=draft.imgs.map((s,i)=>`<div><img src="${s}" data-z="${i}" alt="Screenshot"><button data-r="${i}" aria-label="Entfernen">×</button></div>`).join("");
+  $("imgs").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{draft.imgs.splice(+b.dataset.r,1);drawImgs()});
+  $("imgs").querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>zoom(draft.imgs[+b.dataset.z]));
+}
+function zoom(s){$("vwb").innerHTML=`<img src="${s}" alt="Screenshot"><div class="acts"><button id="vc">Schließen</button></div>`;$("vc").onclick=()=>$("vw").close();$("vw").showModal()}
+function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.82))};i.src=URL.createObjectURL(f)})}
+document.addEventListener("paste",async e=>{if(!$("ed").open)return;for(const it of e.clipboardData.items)if(it.type.startsWith("image/")){draft.imgs.push(await shrink(it.getAsFile()));drawImgs()}});
+
+$("pv").onclick=()=>{cur.m--;if(cur.m<0){cur.m=11;cur.y--}render()};
+$("nx").onclick=()=>{cur.m++;if(cur.m>11){cur.m=0;cur.y++}render()};
+$("td").onclick=()=>{cur={y:now.getFullYear(),m:now.getMonth()};sel=iso(cur.y,cur.m,now.getDate());render()};
+$("bNew").onclick=()=>edit();
+$("bSet").onclick=()=>{$("cl").value=S.checklist.join("\n");$("se").showModal()};
+$("sv").onclick=()=>{const l=$("cl").value.split("\n").map(s=>s.trim()).filter(Boolean);S.checklist=l.length?l:DEF;save();$("se").close();render()};
+$("ex").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="tradingjournal-"+new Date().toISOString().slice(0,10)+".json";a.click()};
+$("im").onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(Array.isArray(d.trades)){S={trades:d.trades,checklist:d.checklist||DEF};save();$("se").close();render()}else alert("Ungültige Datei.")}catch(x){alert("Datei konnte nicht gelesen werden.")}};
+idb.then(db=>new Promise(ok=>{const g=db.transaction("s").objectStore("s").get("main");g.onsuccess=()=>ok(g.result);g.onerror=()=>ok(null)})).then(d=>{if(d)S=d;else if(S.trades.length)save();render()}).catch(()=>render());
+</script>
+</body>
+</html>
